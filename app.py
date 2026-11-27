@@ -23,9 +23,11 @@ from datetime import date
 st.write("Tales of Lanfang Tickets")
 #date based pricing : price is different depending on the date selected. For example, if the date is a weekend, the price is higher than a weekday.
 st.date_input("Select a date", min_value=date.today(), key="date")
+#for the user to enter the number of adults and children tickets they want to purchase, with a minimum of 0 and a maximum of 10 for each. The step parameter allows the user to increase or decrease the value by 1.
 st.number_input("Number of adults", min_value=0, max_value=10, step=1, key="adults")
 st.number_input("Number of children", min_value=0, max_value=10, step=1, key="children")
 st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="rental")
+#entering a promo code for a discount on the total price of the tickets. which will be calculated in the final total price. The key attribute allows the application to retrieve the value entered by the user for that widget from st.session_state.
 st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
 
 ## Code is written here to show you how a radio button works

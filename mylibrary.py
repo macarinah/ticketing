@@ -6,6 +6,20 @@
 ## 2) audio_guides: Takes in the number of items and return the total price.
 ## Currently, it returns 0. Modify the code so that it returns the total price according to the number of items. 
 ## ------------------------------------------------------------------------------------
+class Ticket:
+    price_chart = {
+            "ADULT_PRICE": 10,
+            "CHILD_PRICE": 5,
+            "SENIOR_PRICE": 7,
+            "STUDENT_PRICE": 8
+        }
+    
+    def __init__(self, ticket_type, price):
+        self.ticket_type = ticket_type
+        self.price = price
+
+
+
 
 def calculate_total( adults, children ):
     price_chart = {
@@ -18,7 +32,7 @@ def calculate_total( adults, children ):
     CHILD_PRICE = price_chart["CHILD_PRICE"]
     SENIOR_PRICE = price_chart["SENIOR_PRICE"]
     STUDENT_PRICE = price_chart["STUDENT_PRICE"]
-    
+
     return (adults * ADULT_PRICE), (children * CHILD_PRICE)
 
 def audio_guides(items): 
