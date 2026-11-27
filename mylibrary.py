@@ -8,13 +8,23 @@
 ## ------------------------------------------------------------------------------------
 
 def calculate_total( adults, children ):
-    ADULT_PRICE = 10
-    CHILD_PRICE = 5
-    return 1, 1
+    price_chart = {
+        "ADULT_PRICE": 10,
+        "CHILD_PRICE": 5,
+        "SENIOR_PRICE": 7,
+        "STUDENT_PRICE": 8
+    }
+    ADULT_PRICE = price_chart["ADULT_PRICE"]
+    CHILD_PRICE = price_chart["CHILD_PRICE"]
+    SENIOR_PRICE = price_chart["SENIOR_PRICE"]
+    STUDENT_PRICE = price_chart["STUDENT_PRICE"]
+    
+    return (adults * ADULT_PRICE), (children * CHILD_PRICE)
 
 def audio_guides(items): 
     PRICE_PER_ITEM = 3
-    return 0
+    total = items * PRICE_PER_ITEM
+    return total
 
 ## Make It Yours ---------------------------------------------------------------------
 ## You are now ready to design your own ticketing scheme 

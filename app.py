@@ -2,7 +2,7 @@ import streamlit as st
 
 ## The logic for the calculation is stored in functions in mylibrary.py 
 import mylibrary
-
+from datetime import date   
 ## User Interface ---------------------------------------------------------------------
 ## This file shows you streamlit code for two parts.
 ## Data Entry - how to make widgets to get the user inputs. 
@@ -21,9 +21,12 @@ import mylibrary
 
 
 st.write("Tales of Lanfang Tickets")
+#date based pricing : price is different depending on the date selected. For example, if the date is a weekend, the price is higher than a weekday.
+st.date_input("Select a date", min_value=date.today(), key="date")
 st.number_input("Number of adults", min_value=0, max_value=10, step=1, key="adults")
 st.number_input("Number of children", min_value=0, max_value=10, step=1, key="children")
 st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="rental")
+st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
 
 ## Code is written here to show you how a radio button works
 ticket_type = st.radio( 
@@ -46,6 +49,8 @@ if st.button('Get Total'):
     adults = st.session_state.adults
     children = st.session_state.children 
     rental = st.session_state.rental 
+    date_selected = st.session_state.date
+    promo_code = st.session_state.promo_code
 
     adults_price, children_price = mylibrary.calculate_total(adults,children)
     guides_cost = mylibrary.audio_guides(st.session_state.rental)
