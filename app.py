@@ -2,7 +2,64 @@ import streamlit as st
 
 ## The logic for the calculation is stored in functions in mylibrary.py 
 import mylibrary
-from datetime import date   
+from datetime import date
+
+# --- Page Directory / Navigation ---
+def _home():
+    pass
+
+home = st.Page(_home, title="Home", default=True)
+haowei_page = st.Page("haowei/home.py", title="Haowei", url_path="haowei")
+nam_page = st.Page("nam/home.py", title="Nam", url_path="nam")
+zen_page = st.Page("zen/home.py", title="Zen", url_path="zen")
+
+pg = st.navigation([home, haowei_page, nam_page, zen_page])
+pg.run()
+
+# Stop here if viewing a teammate's page so the ticketing form doesn't appear below it
+if pg.title != "Home":
+    st.stop()
+
+st.subheader("Team Pages")
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.page_link(haowei_page, label="Haowei's Page", icon="👤")
+with col2:
+    st.page_link(nam_page, label="Nam's Page", icon="👤")
+with col3:
+    st.page_link(zen_page, label="Zen's Page", icon="👤")
+st.divider()
+# -----------------------------------
+
+# --- Page Directory / Navigation ---
+def _home():
+    pass
+
+home = st.Page(_home, title="Home", default=True)
+haowei_page = st.Page("haowei/home.py", title="Haowei", url_path="haowei")
+nam_page = st.Page("nam/home.py", title="Nam", url_path="nam")
+zen_page = st.Page("zen/home.py", title="Zen", url_path="zen")
+
+pg = st.navigation([home, haowei_page, nam_page, zen_page])
+pg.run()
+
+# Stop here if viewing a teammate's page so the ticketing form doesn't appear below it
+if pg.title != "Home":
+    st.stop()
+
+st.subheader("Team Pages")
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.page_link(haowei_page, label="Haowei's Page", icon="👤")
+with col2:
+    st.page_link(nam_page, label="Nam's Page", icon="👤")
+with col3:
+    st.page_link(zen_page, label="Zen's Page", icon="👤")
+st.divider()
+# -----------------------------------
+
+
+
 ## User Interface ---------------------------------------------------------------------
 ## This file shows you streamlit code for two parts.
 ## Data Entry - how to make widgets to get the user inputs. 
