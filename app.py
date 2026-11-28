@@ -32,7 +32,12 @@ with col3:
 st.divider()
 # -----------------------------------
 
-
+st.html("""
+<div class="hero-banner">
+    <h1>🎟️ Tales of Lanfang Tickets</h1>
+    <p>Select your visit date, ticket quantities, and optional audio guides below.</p>
+</div>
+""")
 
 ## User Interface ---------------------------------------------------------------------
 ## This file shows you streamlit code for two parts.
@@ -57,7 +62,8 @@ st.date_input("Select a date", min_value=date.today(), key="date")
 #for the user to enter the number of adults and children tickets they want to purchase, with a minimum of 0 and a maximum of 10 for each. The step parameter allows the user to increase or decrease the value by 1.
 st.number_input("Number of adults", min_value=0, max_value=10, step=1, key="adults")
 st.number_input("Number of children", min_value=0, max_value=10, step=1, key="children")
-st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="rental")
+st.multiselect("Select any add-ons you want to purchase", options=["Audio Guide", "Express", "Hotel", "Transport", "Food", "Souvenir", "Parking", "Photo"], key="addon")
+# st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="addon")
 #entering a promo code for a discount on the total price of the tickets. which will be calculated in the final total price. The key attribute allows the application to retrieve the value entered by the user for that widget from st.session_state.
 st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
 
@@ -84,6 +90,7 @@ if st.button('Get Total'):
     rental = st.session_state.rental 
     date_selected = st.session_state.date
     promo_code = st.session_state.promo_code
+    addons =  st.session_state.addon
 
     adults_price, children_price = mylibrary.calculate_total(adults,children)
     guides_cost = mylibrary.audio_guides(st.session_state.rental)

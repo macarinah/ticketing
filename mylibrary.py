@@ -8,15 +8,17 @@
 ## ------------------------------------------------------------------------------------
 class Ticket:
     price_chart = {
-            "ADULT_PRICE": 10,
-            "CHILD_PRICE": 5,
-            "SENIOR_PRICE": 7,
-            "STUDENT_PRICE": 8
+            "adult": 10,
+            "child": 5,
+            "senior": 7,
+            "student": 8
         }
     
-    def __init__(self, ticket_type, price):
-        self.ticket_type = ticket_type
-        self.price = price
+    def __init__(self, name, type):
+        self.name = name
+        self.type = type
+        # get the base price from the price chart based on the ticket type. If the type is not found, default to 0.00
+        self.base_price = self.price_chart.get(self.type, 0.00)
 
 
 
