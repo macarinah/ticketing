@@ -14,7 +14,7 @@ home = st.Page(_home, title="Home", default=True)
 haowei_page = st.Page("haowei/home.py", title="Haowei", url_path="haowei")
 nam_page = st.Page("nam/home.py", title="Nam", url_path="nam")
 zen_page = st.Page("zen/home.py", title="Zen", url_path="zen")
-
+discount = 0
 
 st.subheader("Team Pages")
 col1, col2, col3 = st.columns(3)
@@ -36,6 +36,10 @@ st.html("""
 #using session state to store the cart items, so that the user can add multiple tickets to the cart and then view the cart summary at the end. The cart is a dictionary where the key is the guest name and the value is another dictionary containing the ticket type, date, and addons selected by the user.
 if "cart" not in st.session_state:
     st.session_state.cart = []
+if "show_cart" not in st.session_state:
+    st.session_state.show_cart = False
+if "applied_promo" not in st.session_state:
+    st.session_state.applied_promo = ""
 
 Overall_Ticket_total = 0
 with st.form("ticket_form", clear_on_submit=True):
@@ -44,6 +48,8 @@ with st.form("ticket_form", clear_on_submit=True):
     st.text_input("Guest Name" , key="name")
 #date based pricing : price is different depending on the date selected. For example, if the date is a weekend, the price is higher than a weekday.
     st.date_input("Select a date", min_value=date.today(), key="date")
+    st.write("Please note that a weekend ticket will incur a 20 percent surcharge on the base ticket price.")
+
     #for the user to enter the number of adults and children tickets they want to purchase, with a minimum of 0 and a maximum of 10 for each. The step parameter allows the user to increase or decrease the value by 1.
     ticket_type = st.radio(
         label = "Type of Ticket",
@@ -78,6 +84,8 @@ with st.form("ticket_form", clear_on_submit=True):
 
 
 if st.button("Cart Summary"):
+    st.session_state.show_cart = True
+if st.session_state.show_cart:
     if not st.session_state.cart:
         st.info("Your cart is empty.")
     else:
@@ -85,27 +93,40 @@ if st.button("Cart Summary"):
         #
         for i in range(len(st.session_state.cart)):
                 details = st.session_state.cart[i]
-                my_ticket = Ticket(details["guest_name"], details["ticket_type"].lower())
+                my_ticket = Ticket(details["guest_name"], details["ticket_type"].lower(), details["date"])
                 indiv_ticket = my_ticket.calculate_total(details["addons"])
                 overall_ticket_total += indiv_ticket
 
                 with st.container(border=True):
-                    st.write(f"**Ticket #{i+1} — Booking Details:**")
-                    st.write("Guest Name: ", details["guest_name"])
-                    st.write("Date Selected: ", details["date"])
-                    st.write("Ticket Type: ", details["ticket_type"])
-                    st.write("Add-ons Selected: ", ", ".join(details["addons"]) if details["addons"] else "None")
-                    # st.write("Promo Code Entered: ", details["promo_code"] if details["promo_code"] else "None")
-                    st.write("Individual Ticket Price: $", f"{indiv_ticket:.2f}")
+                    detailcol, deletecol = st.columns([4, 1])
+                    with deletecol:
+                        if st.button("Delete", key=f"delete_{i}"):
+                            st.session_state.cart.pop(i)
+                            st.rerun()
+                    with detailcol:
+                        st.write(f"**Ticket #{i+1} — Booking Details:**")
+                        st.write("Guest Name: ", details["guest_name"])
+                        st.write("Date Selected: ", details["date"])
+                        st.write("Ticket Type: ", details["ticket_type"])
+                        st.write("Add-ons Selected: ", ", ".join(details["addons"]) if details["addons"] else "None") 
+                        # st.write("Promo Code Entered: ", details["promo_code"] if details["promo_code"] else "None")
+                        st.write("Individual Ticket Price: $", f"{indiv_ticket:.2f}")
                     
-        st.subheader(f"Grand Total: ${overall_ticket_total:.2f}", key="grand_total")
+        st.subheader(f"Grand Total: ${overall_ticket_total:.2f}")
         st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
         if st.button("Apply Promo Code"):
-            promo_code = st.session_state.promo_code
+            st.session_state.applied_promo = st.session_state.promo_code
+        if st.session_state.applied_promo:
+            promo_code = st.session_state.applied_promo
             discount = zenlibrary.promo_code_discount(promo_code, overall_ticket_total)
+            if discount > 0:
+                st.write(f"Promo Code '{promo_code}' applied! You saved ${discount:.2f}.")
+            else:
+                st.write(f"Promo Code '{promo_code}' is invalid or does not provide a discount.")
+        if discount:
             discounted_total = overall_ticket_total - discount
             st.subheader("Code Applied! Discount: $" + f"{discount:.2f}")
-
+            st.subheader(f"Total After Discount: ${discounted_total:.2f}")
 
 ## User Interface ---------------------------------------------------------------------
 ## This file shows you streamlit code for two parts.

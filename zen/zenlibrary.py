@@ -23,12 +23,19 @@ class Ticket:
             "parking": 10,
             "photo": 20    
         }
+    weekend_price_multiplier = 1.2
     
-    def __init__(self, name, type):
+    def __init__(self, name, type,date):
         self.name = name
         self.type = type
+        self.date = date
+        self.is_weekend = self.date.weekday() >= 5  # Check if the date is a weekend (Saturday or Sunday)
         # get the base price from the price chart based on the ticket type. If the type is not found, default to 0.00
         self.base_price = self.price_chart.get(self.type, 0.00)
+        if self.is_weekend:
+            self.base_price *= self.weekend_price_multiplier
+        
+
     def get_addon_price(self, addon):
         cleanlist = []
         for i in addon:
@@ -48,10 +55,9 @@ class Ticket:
 
     
 def promo_code_discount(promo_code, total_price):
-    promo_code = promo_code.lower()
-    if promo_code == "discount10":
+    if promo_code == "DISCOUNT10":
         discount = 0.10 * total_price
-    elif promo_code == "discount20":
+    elif promo_code == "DISCOUNT20":
         discount = 0.20 * total_price
     else:
         discount = 0.00
