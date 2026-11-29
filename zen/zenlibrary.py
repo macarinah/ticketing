@@ -34,6 +34,24 @@ class Ticket:
         self.base_price = self.price_chart.get(self.type, 0.00)
         if self.is_weekend:
             self.base_price *= self.weekend_price_multiplier
+            
+
+    def get_addon_price(self, addon):
+        cleanlist = []
+        for i in addon:
+            cleanlist.append(i.lower().replace(" ", "_"))
+        total_addon_price = sum(self.addon_price_chart.get(addon, 0.00) for addon in cleanlist)
+        return total_addon_price
+
+
+         
+        # get the addon price from the addon price chart based on the addon type. If the type is not found, default to 0.00
+    
+
+    
+    def calculate_total(self, addons):
+        total_price = self.base_price + self.get_addon_price(addons)
+        return total_price
 
     
 def promo_code_discount(promo_code, total_price):
