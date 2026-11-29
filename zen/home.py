@@ -2,7 +2,9 @@ import streamlit as st
 
 ## The logic for the calculation is stored in functions in mylibrary.py 
 from zen import zenlibrary
+#import the Ticket class from zenlibrary.py to create ticket objects and calculate their total price based on the user's inputs.
 from zen.zenlibrary import Ticket
+#to get the current date and set the minimum value for the date input widget to today's date, so that users cannot select a past date for their visit.
 from datetime import date
 
 
@@ -33,11 +35,14 @@ st.html("""
     <p>Select your visit date, ticket quantities, and optional audio guides below.</p>
 </div>
 """)
-#using session state to store the cart items, so that the user can add multiple tickets to the cart and then view the cart summary at the end. The cart is a dictionary where the key is the guest name and the value is another dictionary containing the ticket type, date, and addons selected by the user.
+#session state is a dictionary-like object that allows you to store and retrieve data across different pages and reruns of the Streamlit app. It is used to maintain the state of the application, such as user inputs, selections, and other variables, so that they persist even when the user navigates between pages or interacts with the app.
+#cart is a list that stores all the ticket details 
 if "cart" not in st.session_state:
     st.session_state.cart = []
+# show_cart is a boolean variable that determines whether the cart summary should be displayed or not. if true , the cart summary will be shown, and if false, it will be hidden.
 if "show_cart" not in st.session_state:
     st.session_state.show_cart = False
+#applied_promo is a string variable that stores the promo code entered by the user
 if "applied_promo" not in st.session_state:
     st.session_state.applied_promo = ""
 
@@ -50,74 +55,96 @@ with st.form("ticket_form", clear_on_submit=True):
     st.date_input("Select a date", min_value=date.today(), key="date")
     st.write("Please note that a weekend ticket will incur a 20 percent surcharge on the base ticket price.")
 
-    #for the user to enter the number of adults and children tickets they want to purchase, with a minimum of 0 and a maximum of 10 for each. The step parameter allows the user to increase or decrease the value by 1.
+    #user enters the type of ticket that match them
     ticket_type = st.radio(
         label = "Type of Ticket",
         options = ["Adult", "Child", "Senior", "Student"]
     )
+    #displays the details of the age restrictions for each ticket type, so that users can select the appropriate ticket type based on their age.
+    st.write("Age Restrictions for Ticket Types:")
+    if ticket_type == "Adult":
+        st.write("- Must be 13 years or older")
+    elif ticket_type == "Child":
+        st.write("- Must be between 3 and 12 years old")
+    elif ticket_type == "Senior":
+        st.write("- Must be 65 years or older")
+    elif ticket_type == "Student":
+        st.write("- Must be a full-time student with valid ID")
+
+    #shows the tickettype selected
     st.write("Ticket Type Selected: ", ticket_type)
 
-    # st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="rental")
-    st.multiselect("Select any add-ons you want to purchase", options=["Audio Guide", "Express", "Hotel", "Transport", "Food", "Souvenir", "Parking", "Photo"], key="addon")
-    # st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="addon")
-    #entering a promo code for a discount on the total price of the tickets. which will be calculated in the final total price. The key attribute allows the application to retrieve the value entered by the user for that widget from st.session_state.
-    # st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
+    
 
+    #shows the addons that the user can choose from, can select multiple addons
+    st.multiselect("Select any add-ons you want to purchase", options=["Audio Guide", "Express", "Hotel", "Transport", "Food", "Souvenir", "Parking", "Photo"], key="addon")
+
+    #submits the ticket details to cart
     submitted = st.form_submit_button("Add to Cart")
 
+    #if the button is clicked, the ticket details are added to the session state cart, which is a list that stores all the tickets added by the user. Each ticket is represented as a dictionary containing the guest name, ticket type, selected date, and any selected add-ons.
     if submitted:
         
         guestname = st.session_state.name
-        # my_ticket = Ticket(guestname, ticket_type.lower())
         date_selected = st.session_state.date
-        # promo_code = st.session_state.promo_code
         addons =  st.session_state.addon
         st.session_state.cart.append({
             "guest_name": guestname,
             "ticket_type": ticket_type,
             "date": date_selected,
             "addons": addons,
-            # "promo_code": promo_code
+
         })
         st.write(f"Ticket for {guestname} added to cart!")
 
 
-
+# shows the current cart
 if st.button("Cart Summary"):
     st.session_state.show_cart = True
+# if the cart summary button is clicked
 if st.session_state.show_cart:
+    #if the cart is empty:
     if not st.session_state.cart:
         st.info("Your cart is empty.")
     else:
+        #defines a variable to store the overall total price of all tickets in the cart
         overall_ticket_total = 0
-        #
+        #iterates through every ticket in cart
         for i in range(len(st.session_state.cart)):
+                #details is the dictionary that contains the details of each ticket
                 details = st.session_state.cart[i]
+                #creates a ticket object from the class Ticket in zenlibrary.py, and calculates the total price of the individual ticket based on the user's inputs.
                 my_ticket = Ticket(details["guest_name"], details["ticket_type"].lower(), details["date"])
+                #calculates the total price of the individual ticket, including any selected add-ons, by calling the calculate_total method of the Ticket class. The result is stored in the indiv_ticket variable.
                 indiv_ticket = my_ticket.calculate_total(details["addons"])
+                #adds the individual ticket price to the overall total
                 overall_ticket_total += indiv_ticket
-
+                #displays the details of each ticket in the cart, including the guest name, selected date, ticket type, selected add-ons, and individual ticket price. It also provides a "Delete" button for each ticket, allowing users to remove tickets from the cart if needed.
                 with st.container(border=True):
                     detailcol, deletecol = st.columns([4, 1])
                     with deletecol:
+                        #when delete button is pressed the ticket is removed from the cart and the page reruns to reflect the changes.
                         if st.button("Delete", key=f"delete_{i}"):
                             st.session_state.cart.pop(i)
                             st.rerun()
+                    #displays the details of each ticket in the cart
                     with detailcol:
                         st.write(f"**Ticket #{i+1} — Booking Details:**")
                         st.write("Guest Name: ", details["guest_name"])
                         st.write("Date Selected: ", details["date"])
                         st.write("Ticket Type: ", details["ticket_type"])
                         st.write("Add-ons Selected: ", ", ".join(details["addons"]) if details["addons"] else "None") 
-                        # st.write("Promo Code Entered: ", details["promo_code"] if details["promo_code"] else "None")
                         st.write("Individual Ticket Price: $", f"{indiv_ticket:.2f}")
-                    
+        # displays the overall total price of all tickets in the cart, formatted to two decimal places.           
         st.subheader(f"Grand Total: ${overall_ticket_total:.2f}")
+        # allows the user to enter a promo code and apply it to the overall ticket total. If a valid promo code is applied, it calculates the discount and displays the discounted total.
         st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
+        #if the "Apply Promo Code" button is clicked, the entered promo code is stored in the session state variable applied_promo. If a promo code has been applied, it checks the validity of the promo code and calculates the discount using the promo_code_discount function from zenlibrary.py
         if st.button("Apply Promo Code"):
             st.session_state.applied_promo = st.session_state.promo_code
         if st.session_state.applied_promo:
             promo_code = st.session_state.applied_promo
+            #verifues if the promo code is valid and calculates the discount based on the overall ticket total. If a valid promo code is applied, it displays the amount saved.
             discount = zenlibrary.promo_code_discount(promo_code, overall_ticket_total)
             if discount > 0:
                 st.write(f"Promo Code '{promo_code}' applied! You saved ${discount:.2f}.")
@@ -128,73 +155,3 @@ if st.session_state.show_cart:
             st.subheader("Code Applied! Discount: $" + f"{discount:.2f}")
             st.subheader(f"Total After Discount: ${discounted_total:.2f}")
 
-## User Interface ---------------------------------------------------------------------
-## This file shows you streamlit code for two parts.
-## Data Entry - how to make widgets to get the user inputs. 
-## Calculation - how to get the result from the user inputs. 
-## --------------------------------------------------------------------------------
-
-
-## Data Entry -------------------------------------------------------------------------
-## Shows you the code to 
-## 1) write a text on the screen
-## 2) obtain a number input from the user using a box
-## 3) obtain a number input from the user using a slider
-## 4) allow user to select one out of several choices using a radio button
-## The key attribute enables you to retrieve the data entered for that widget from st.session_state 
-## ------------------------------------------------------------------------------------
-
-
-# st.write("Tales of Lanfang Tickets")
-# #date based pricing : price is different depending on the date selected. For example, if the date is a weekend, the price is higher than a weekday.
-# st.date_input("Select a date", min_value=date.today(), key="date")
-# #for the user to enter the number of adults and children tickets they want to purchase, with a minimum of 0 and a maximum of 10 for each. The step parameter allows the user to increase or decrease the value by 1.
-# st.number_input("Number of adults", min_value=0, max_value=10, step=1, key="adults")
-# st.number_input("Number of children", min_value=0, max_value=10, step=1, key="children")
-# # st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="rental")
-# st.multiselect("Select any add-ons you want to purchase", options=["Audio Guide", "Express", "Hotel", "Transport", "Food", "Souvenir", "Parking", "Photo"], key="addon")
-# # st.slider("How many audio guides do you want to rent?", min_value=0, max_value=3, step=1, key="addon")
-# #entering a promo code for a discount on the total price of the tickets. which will be calculated in the final total price. The key attribute allows the application to retrieve the value entered by the user for that widget from st.session_state.
-# st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
-
-## Code is written here to show you how a radio button works
-# ticket_type = st.radio( 
-#     label = "Type of Ticket",
-#     options = ["Peak", "Off-Peak"]
-# )
-# st.write("Ticket Type Selected: ", ticket_type)
-
-
-## Calculation -------------------------------------------------------------------------
-## Shows you the code to 
-## 1) declare a button and detect if it is clicked through the if-statement 
-## 2) obtain the user's inputs from the respective widgets using st.session_state 
-## 3) call the functions in zenlibrary.py to get the result
-## 4) display the outcome in a streamlit table using a python dictionary 
-## ------------------------------------------------------------------------------------ 
-# if st.button('Get Total'):
-#     st.write('Calculating Your Total ...')
-
-#     # adults = st.session_state.adults
-#     # children = st.session_state.children 
-#     # rental = st.session_state.rental 
-#     # date_selected = st.session_state.date
-#     # promo_code = st.session_state.promo_code
-#     # addons =  st.session_state.addon
-
-#     # adults_price, children_price = zenlibrary.calculate_total(adults,children)
-#     # # guides_cost = zenlibrary.audio_guides(st.session_state.rental)
-
-
-#     total_price = adults_price + children_price + guides_cost
-
-#     data = {"Total Price for Adults": adults_price,
-#             "Total Price for Children": children_price, 
-#             "ticket_type": ticket_type,
-#             "audio_guides cost": guides_cost,
-#             "Total you have to pay": total_price
-#             }
-
-#     st.table(data)
-# else:
-#     st.write('Please Key In `The Quantity')
