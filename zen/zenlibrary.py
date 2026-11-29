@@ -42,9 +42,7 @@ class Ticket:
             cleanlist.append(i.lower().replace(" ", "_"))
         total_addon_price = sum(self.addon_price_chart.get(addon, 0.00) for addon in cleanlist)
         return total_addon_price
-
-
-         
+        
         # get the addon price from the addon price chart based on the addon type. If the type is not found, default to 0.00
     
 
