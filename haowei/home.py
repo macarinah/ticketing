@@ -5,37 +5,8 @@ from zen import zenlibrary
 from zen.zenlibrary import Ticket
 #to get the current date and set the minimum value for the date input widget to today's date, so that users cannot select a past date for their visit.
 from datetime import date, datetime
-
-st.title("Haowei's Page")
-st.write("Welcome to Haowei's placeholder page!")
-
-# --- Page Directory / Navigation ---
-def _home():
-    pass
-
-home = st.Page(_home, title="Home", default=True)
-haowei_page = st.Page("haowei/home.py", title="Haowei", url_path="haowei")
-nam_page = st.Page("nam/home.py", title="Nam", url_path="nam")
-zen_page = st.Page("zen/home.py", title="Zen", url_path="zen")
-discount = 0
-
-st.subheader("Team Pages")
-col1, col2, col3 = st.columns(3)
-with col1:
-    st.page_link(haowei_page, label="Haowei's Page", icon="👤")
-with col2:
-    st.page_link(nam_page, label="Nam's Page", icon="👤")
-with col3:
-    st.page_link(zen_page, label="Zen's Page", icon="👤")
-st.divider()
-# -----------------------------------
-
-st.html("""
-<div class="hero-banner">
-    <h1>Theme Park Ticket Calculator</h1>
-    <p>Select your visit date, ticket quantities, and optional add-ons below.</p>
-</div>
-""")
+st.title("Theme Park Ticket Calculator")
+st.write("Select your visit date, ticket quantities, and optional add-ons below.")
 #session state is a dictionary-like object that allows you to store and retrieve data across different pages and reruns of the Streamlit app. It is used to maintain the state of the application, such as user inputs, selections, and other variables, so that they persist even when the user navigates between pages or interacts with the app.
 #cart is a list that stores all the ticket details 
 if "cart" not in st.session_state:
