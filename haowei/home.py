@@ -4,9 +4,7 @@ from zen import zenlibrary
 #import the Ticket class from zenlibrary.py to create ticket objects and calculate their total price based on the user's inputs.
 from zen.zenlibrary import Ticket
 #to get the current date and set the minimum value for the date input widget to today's date, so that users cannot select a past date for their visit.
-from datetime import date
-
-
+from datetime import date, datetime
 
 st.title("Haowei's Page")
 st.write("Welcome to Haowei's placeholder page!")
@@ -35,7 +33,7 @@ st.divider()
 st.html("""
 <div class="hero-banner">
     <h1>Theme Park Ticket Calculator</h1>
-    <p>Select your visit date, ticket quantities, and optional audio guides below.</p>
+    <p>Select your visit date, ticket quantities, and optional add-ons below.</p>
 </div>
 """)
 #session state is a dictionary-like object that allows you to store and retrieve data across different pages and reruns of the Streamlit app. It is used to maintain the state of the application, such as user inputs, selections, and other variables, so that they persist even when the user navigates between pages or interacts with the app.
@@ -77,8 +75,6 @@ with st.form("ticket_form", clear_on_submit=True):
     #shows the tickettype selected
     st.write("Ticket Type Selected: ", ticket_type)
 
-    
-
     #shows the addons that the user can choose from, can select multiple addons
     st.multiselect("Select any add-ons you want to purchase", options=["Audio Guide", "Express", "Hotel", "Transport", "Food", "Souvenir", "Parking", "Photo"], key="addon")
 
@@ -87,17 +83,20 @@ with st.form("ticket_form", clear_on_submit=True):
 
     #if the button is clicked, the ticket details are added to the session state cart, which is a list that stores all the tickets added by the user. Each ticket is represented as a dictionary containing the guest name, ticket type, selected date, and any selected add-ons.
     if submitted:
-        
         guestname = st.session_state.name
-        date_selected = st.session_state.date
-        addons =  st.session_state.addon
-        st.session_state.cart.append({
-            "guest_name": guestname,
-            "ticket_type": ticket_type,
-            "date": date_selected,
-            "addons": addons,
+        if not guestname:                          # ADDED: block empty or spaces-only names
+            st.warning("Please enter a guest name.")
+        else:
+            date_selected = st.session_state.date
+            addons =  st.session_state.addon
+            st.session_state.cart.append({
+                "guest_name": guestname,
+                "ticket_type": ticket_type,
+                "date": date_selected,
+                "addons": addons,
 
         })
+        st.session_state.show_cart = True          # ADDED: auto-display Cart Summary
         st.write(f"Ticket for {guestname} added to cart!")
 
 
@@ -141,7 +140,7 @@ if st.session_state.show_cart:
         # displays the overall total price of all tickets in the cart, formatted to two decimal places.           
         st.subheader(f"Grand Total: ${overall_ticket_total:.2f}")
         # allows the user to enter a promo code and apply it to the overall ticket total. If a valid promo code is applied, it calculates the discount and displays the discounted total.
-        st.text_input("Enter a Promo Code (if applicable)", key="promo_code")
+        st.text_input("Enter a Promo Code (if applicable). Hint: DISCOUNT10 or DISCOUNT20", key="promo_code")
         #if the "Apply Promo Code" button is clicked, the entered promo code is stored in the session state variable applied_promo. If a promo code has been applied, it checks the validity of the promo code and calculates the discount using the promo_code_discount function from zenlibrary.py
         if st.button("Apply Promo Code"):
             st.session_state.applied_promo = st.session_state.promo_code
@@ -158,3 +157,88 @@ if st.session_state.show_cart:
             st.subheader("Code Applied! Discount: $" + f"{discount:.2f}")
             st.subheader(f"Total After Discount: ${discounted_total:.2f}")
 
+
+
+# --- CONFIRM PURCHASE PORTION ---
+        st.divider()
+        st.subheader("Contact & Payment Details")
+        phone_input = st.text_input("Phone Number", placeholder="e.g. 91234567", key="phone_number")
+        card_input = st.text_input("Card Number (16 digits)", placeholder="e.g. 1234 5678 9012 3456", max_chars=19, key="card_number")
+
+        clean_phone = phone_input.strip().replace(" ", "").replace("-", "").lstrip("+")
+        clean_card = card_input.strip().replace(" ", "").replace("-", "")
+
+        # --- ADDED: Confirm Purchase & Digital Receipt ---
+        if "receipt_data" not in st.session_state:
+            st.session_state.receipt_data = None
+
+        # Clear old receipt automatically if cart, promo, or payment details change
+        current_state = (str(st.session_state.cart), discount, clean_phone, clean_card)
+        if st.session_state.receipt_data and st.session_state.receipt_data["state"] != current_state:
+            st.session_state.receipt_data = None
+
+        if st.button("Confirm Purchase"):
+            # Validate phone number and 16-digit card number
+            valid = True
+            if not (clean_phone.isdigit() and len(clean_phone) >= 8):
+                st.error("Please enter a valid phone number (at least 8 digits).")
+                valid = False
+            if not (clean_card.isdigit() and len(clean_card) == 16):
+                st.error("Please enter a valid 16-digit card number.")
+                valid = False
+
+            if valid:
+                now = datetime.now()
+                checksum = zenlibrary.generate_checksum(clean_phone, now)
+                receipt_no = f"{now.strftime('%Y%m%d')}-{checksum}"
+                purchase_time = now.strftime("%Y-%m-%d %H:%M:%S")
+                final_total = overall_ticket_total - discount
+
+                lines = [
+                    "=" * 42,
+                    f"{'THEME PARK TICKETS':^42}",
+                    f"{'RECEIPT':^42}",
+                    "=" * 42,
+                    f"{'Receipt No:':<16}{receipt_no}",
+                    f"{'Purchase Time:':<16}{purchase_time}",
+                    f"{'Phone No:':<16}{phone_input.strip()}",
+                    f"{'Payment:':<16}Card **** **** **** {clean_card[-4:]}",
+                    "-" * 42,
+                ]
+
+                for idx, details in enumerate(st.session_state.cart, start=1):
+                    t = Ticket(details["guest_name"], details["ticket_type"].lower(), details["date"])
+                    price = t.calculate_total(details["addons"])
+                    day_type = "Weekend" if t.is_weekend else "Weekday"
+                    addons_str = ", ".join(details["addons"]) if details["addons"] else "None"
+
+                    lines.append(f"Ticket #{idx}: {details['guest_name']} ({details['ticket_type']})")
+                    lines.append(f"  Visit Date:   {details['date']} ({day_type})")
+                    lines.append(f"  Add-ons:      {addons_str}")
+                    lines.append(f"  Price:        ${price:.2f}")
+
+                lines.append("-" * 42)
+                lines.append(f"{'Subtotal:':<16}${overall_ticket_total:.2f}")
+                if discount > 0:
+                    lines.append(f"{'Promo Applied:':<16}{st.session_state.applied_promo} (-${discount:.2f})")
+                else:
+                    lines.append(f"{'Promo Applied:':<16}None")
+                lines.append(f"{'Total Paid:':<16}${final_total:.2f}")
+                lines.append("=" * 42)
+
+                st.session_state.receipt_data = {
+                    "no": receipt_no,
+                    "text": "\n".join(lines),
+                    "state": current_state,
+                }
+
+        if st.session_state.receipt_data:
+            st.success("Purchase confirmed! Your receipt is ready.")
+            st.subheader(f"Receipt #{st.session_state.receipt_data['no']}")
+            st.code(st.session_state.receipt_data["text"], language=None)
+            st.download_button(
+                label="Download Receipt (.txt)",
+                data=st.session_state.receipt_data["text"],
+                file_name=f"receipt_{st.session_state.receipt_data['no']}.txt",
+                mime="text/plain",
+            )

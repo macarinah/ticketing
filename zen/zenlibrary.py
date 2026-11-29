@@ -85,6 +85,13 @@ def audio_guides(items):
     total = items * PRICE_PER_ITEM
     return total
 
+
+def generate_checksum(clean_phone, now):
+    time_num = int(now.strftime("%Y%m%d%H%M%S")) 
+    total = int(clean_phone) + time_num
+    checksum = ((total * 7) // 3) % 9000 + 1000
+    return checksum
+
 ## Make It Yours ---------------------------------------------------------------------
 ## You are now ready to design your own ticketing scheme 
 ## And modify the code so that the web application works according to your design. 
