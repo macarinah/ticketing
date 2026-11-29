@@ -56,7 +56,7 @@ with st.form("ticket_form", clear_on_submit=True):
 
     #if the button is clicked, the ticket details are added to the session state cart, which is a list that stores all the tickets added by the user. Each ticket is represented as a dictionary containing the guest name, ticket type, selected date, and any selected add-ons.
     if submitted:
-        guestname = st.session_state.name
+        guestname = st.session_state.name.strip() #strip() helps removes any trailing spaces
         if not guestname:                          # ADDED: block empty or spaces-only names
             st.warning("Please enter a guest name.")
         else:
