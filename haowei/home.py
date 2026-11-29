@@ -18,33 +18,35 @@ if "show_cart" not in st.session_state:
 if "applied_promo" not in st.session_state:
     st.session_state.applied_promo = ""
 
+
+discount = 0 #default value for discount, if no promo code is applied, the discount will be 0
 Overall_Ticket_total = 0
+
+#user enters the type of ticket that match them
+ticket_type = st.radio(
+    label = "Type of Ticket",
+    options = ["Adult", "Child", "Senior", "Student"]
+)
+#displays the details of the age restrictions for each ticket type, so that users can select the appropriate ticket type based on their age.
+st.write("Age Restrictions for chosen Ticket Type:")
+if ticket_type == "Adult":
+    st.write("- Must be 13 years or older")
+elif ticket_type == "Child":
+    st.write("- Must be between 3 and 12 years old")
+elif ticket_type == "Senior":
+    st.write("- Must be 65 years or older")
+elif ticket_type == "Student":
+    st.write("- Must be a full-time student with valid ID")
+
 with st.form("ticket_form", clear_on_submit=True):
     #user will submit each individual ticket to the cart, and then the total price will be calculated at the end when the user clicks on the "Get Total" button.
     st.write("Add your ticket details below:")
+    #shows the tickettype selected
+    st.write("Ticket Type Selected: ", ticket_type)
     st.text_input("Guest Name" , key="name")
 #date based pricing : price is different depending on the date selected. For example, if the date is a weekend, the price is higher than a weekday.
     st.date_input("Select a date", min_value=date.today(), key="date")
     st.write("Please note that a weekend ticket will incur a 20 percent surcharge on the base ticket price.")
-
-    #user enters the type of ticket that match them
-    ticket_type = st.radio(
-        label = "Type of Ticket",
-        options = ["Adult", "Child", "Senior", "Student"]
-    )
-    #displays the details of the age restrictions for each ticket type, so that users can select the appropriate ticket type based on their age.
-    st.write("Age Restrictions for Ticket Types:")
-    if ticket_type == "Adult":
-        st.write("- Must be 13 years or older")
-    elif ticket_type == "Child":
-        st.write("- Must be between 3 and 12 years old")
-    elif ticket_type == "Senior":
-        st.write("- Must be 65 years or older")
-    elif ticket_type == "Student":
-        st.write("- Must be a full-time student with valid ID")
-
-    #shows the tickettype selected
-    st.write("Ticket Type Selected: ", ticket_type)
 
     #shows the addons that the user can choose from, can select multiple addons
     st.multiselect("Select any add-ons you want to purchase", options=["Audio Guide", "Express", "Hotel", "Transport", "Food", "Souvenir", "Parking", "Photo"], key="addon")
