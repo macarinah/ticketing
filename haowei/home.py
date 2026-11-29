@@ -160,6 +160,7 @@ if st.session_state.show_cart:
                 st.error("Please enter a valid 16-digit card number.")
                 valid = False
 
+            #Receipt function
             if valid:
                 now = datetime.now()
                 checksum = zenlibrary.generate_checksum(clean_phone, now)
@@ -204,6 +205,7 @@ if st.session_state.show_cart:
                     "text": "\n".join(lines),
                     "state": current_state,
                 }
+
 
         if st.session_state.receipt_data:
             st.success("Purchase confirmed! Your receipt is ready.")
